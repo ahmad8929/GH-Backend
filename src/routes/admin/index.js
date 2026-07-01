@@ -1,0 +1,107 @@
+const express = require('express');
+const router = express.Router();
+
+const { adminOnly } = require('../../middlewares/auth');
+const { requirePermission } = require('../../middlewares/rbac');
+const { authLimiter } = require('../../middlewares/rateLimiter');
+
+const adminAuth = require('../../controllers/admin/authController');
+const roleCtrl = require('../../controllers/admin/roleController');
+const userCtrl = require('../../controllers/admin/userController');
+const schoolCtrl = require('../../controllers/admin/schoolController');
+const categoryCtrl = require('../../controllers/admin/categoryController');
+const listingCtrl = require('../../controllers/admin/listingController');
+const orderCtrl = require('../../controllers/admin/orderController');
+const couponCtrl = require('../../controllers/admin/couponController');
+const reportCtrl = require('../../controllers/admin/reportController');
+const bannerCtrl = require('../../controllers/admin/bannerController');
+const announcementCtrl = require('../../controllers/admin/announcementController');
+const analyticsCtrl = require('../../controllers/admin/analyticsController');
+const donationCtrl = require('../../controllers/admin/donationController');
+const deliveryCtrl = require('../../controllers/admin/deliveryController');
+const notifCtrl = require('../../controllers/admin/notificationController');
+
+// --- Auth (public) ---
+router.post('/auth/login', authLimiter, adminAuth.adminLogin);
+router.get('/auth/me', adminOnly, adminAuth.adminMe);
+
+// All routes below require admin
+router.use(adminOnly);
+
+// Analytics
+router.get('/analytics/dashboard', requirePermission('analytics.view'), analyticsCtrl.getDashboardStats);
+
+// Roles (super admin only via permission)
+router.get('/roles', requirePermission('roles.manage'), roleCtrl.getRoles);
+router.get('/roles/permissions', requirePermission('roles.manage'), roleCtrl.getAllPermissions);
+router.post('/roles', requirePermission('roles.manage'), roleCtrl.createRole);
+router.put('/roles/:id', requirePermission('roles.manage'), roleCtrl.updateRole);
+router.delete('/roles/:id', requirePermission('roles.manage'), roleCtrl.deleteRole);
+
+// Users
+router.get('/users', requirePermission('users.view'), userCtrl.getUsers);
+router.get('/users/:id', requirePermission('users.view'), userCtrl.getUserById);
+router.post('/users/:id/ban', requirePermission('users.ban'), userCtrl.banUser);
+router.post('/users/:id/unban', requirePermission('users.ban'), userCtrl.unbanUser);
+
+// Schools
+router.get('/schools', requirePermission('schools.view'), schoolCtrl.getSchools);
+router.post('/schools', requirePermission('schools.manage'), schoolCtrl.createSchool);
+router.put('/schools/:id', requirePermission('schools.manage'), schoolCtrl.updateSchool);
+router.delete('/schools/:id', requirePermission('schools.manage'), schoolCtrl.deleteSchool);
+
+// Categories
+router.get('/categories', requirePermission('categories.view'), categoryCtrl.getCategories);
+router.post('/categories', requirePermission('categories.manage'), categoryCtrl.createCategory);
+router.put('/categories/:id', requirePermission('categories.manage'), categoryCtrl.updateCategory);
+router.delete('/categories/:id', requirePermission('categories.manage'), categoryCtrl.deleteCategory);
+
+// Listings
+router.get('/listings', requirePermission('listings.view'), listingCtrl.getListings);
+router.post('/listings/:id/approve', requirePermission('listings.approve'), listingCtrl.approveListing);
+router.post('/listings/:id/reject', requirePermission('listings.approve'), listingCtrl.rejectListing);
+router.post('/listings/:id/feature', requirePermission('listings.feature'), listingCtrl.featureListing);
+router.delete('/listings/:id', requirePermission('listings.delete'), listingCtrl.deleteListing);
+
+// Orders
+router.get('/orders', requirePermission('orders.view'), orderCtrl.getOrders);
+router.put('/orders/:id/status', requirePermission('orders.manage'), orderCtrl.updateOrderStatus);
+router.post('/orders/:id/assign-delivery', requirePermission('orders.manage'), orderCtrl.assignDeliveryAgent);
+
+// Coupons
+router.get('/coupons', requirePermission('coupons.view'), couponCtrl.getCoupons);
+router.post('/coupons', requirePermission('coupons.manage'), couponCtrl.createCoupon);
+router.put('/coupons/:id', requirePermission('coupons.manage'), couponCtrl.updateCoupon);
+router.post('/coupons/:id/toggle', requirePermission('coupons.manage'), couponCtrl.toggleCoupon);
+router.delete('/coupons/:id', requirePermission('coupons.manage'), couponCtrl.deleteCoupon);
+
+// Reports
+router.get('/reports', requirePermission('reports.view'), reportCtrl.getReports);
+router.post('/reports/:id/resolve', requirePermission('reports.manage'), reportCtrl.resolveReport);
+
+// Banners
+router.get('/banners', requirePermission('banners.view'), bannerCtrl.getBanners);
+router.post('/banners', requirePermission('banners.manage'), bannerCtrl.createBanner);
+router.put('/banners/:id', requirePermission('banners.manage'), bannerCtrl.updateBanner);
+router.delete('/banners/:id', requirePermission('banners.manage'), bannerCtrl.deleteBanner);
+
+// Announcements
+router.get('/announcements', requirePermission('announcements.view'), announcementCtrl.getAnnouncements);
+router.post('/announcements', requirePermission('announcements.manage'), announcementCtrl.createAnnouncement);
+router.put('/announcements/:id', requirePermission('announcements.manage'), announcementCtrl.updateAnnouncement);
+router.delete('/announcements/:id', requirePermission('announcements.manage'), announcementCtrl.deleteAnnouncement);
+
+// Donations
+router.get('/donations', requirePermission('donations.view'), donationCtrl.getDonations);
+router.put('/donations/:id', requirePermission('donations.manage'), donationCtrl.updateDonation);
+
+// Delivery
+router.get('/delivery/agents', requirePermission('delivery.view'), deliveryCtrl.getAgents);
+router.post('/delivery/agents/:id/verify', requirePermission('delivery.manage'), deliveryCtrl.verifyAgent);
+router.post('/delivery/agents/:id/toggle', requirePermission('delivery.manage'), deliveryCtrl.toggleAgent);
+
+// Notifications
+router.get('/notifications', requirePermission('notifications.send'), notifCtrl.getNotifications);
+router.post('/notifications/send', requirePermission('notifications.send'), notifCtrl.sendNotification);
+
+module.exports = router;

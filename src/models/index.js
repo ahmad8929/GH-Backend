@@ -1,0 +1,72 @@
+const User = require('./User');
+const OTP = require('./OTP');
+const AdminRole = require('./AdminRole');
+const AdminStaff = require('./AdminStaff');
+const School = require('./School');
+const Category = require('./Category');
+const Listing = require('./Listing');
+const Favorite = require('./Favorite');
+const Order = require('./Order');
+const Coupon = require('./Coupon');
+const Report = require('./Report');
+const Banner = require('./Banner');
+const Announcement = require('./Announcement');
+const Donation = require('./Donation');
+const DeliveryAgent = require('./DeliveryAgent');
+const Notification = require('./Notification');
+const Profile = require('./Profile');
+
+// --- Associations ---
+
+// Admin RBAC
+AdminStaff.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+AdminStaff.belongsTo(AdminRole, { foreignKey: 'roleId', as: 'role' });
+AdminRole.hasMany(AdminStaff, { foreignKey: 'roleId', as: 'staffMembers' });
+User.hasOne(AdminStaff, { foreignKey: 'userId', as: 'adminStaff' });
+
+// School
+User.belongsTo(School, { foreignKey: 'schoolId', as: 'school' });
+School.hasMany(User, { foreignKey: 'schoolId', as: 'students' });
+
+// User — Profile
+User.hasOne(Profile, { foreignKey: 'userId', as: 'profile', onDelete: 'CASCADE' });
+Profile.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
+// Listings
+Listing.belongsTo(User, { foreignKey: 'sellerId', as: 'seller' });
+Listing.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' });
+Listing.belongsTo(School, { foreignKey: 'schoolId', as: 'school' });
+User.hasMany(Listing, { foreignKey: 'sellerId', as: 'listings' });
+
+// Favorites
+Favorite.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+Favorite.belongsTo(Listing, { foreignKey: 'listingId', as: 'listing' });
+User.hasMany(Favorite, { foreignKey: 'userId', as: 'favorites' });
+
+// Orders
+Order.belongsTo(User, { foreignKey: 'buyerId', as: 'buyer' });
+Order.belongsTo(User, { foreignKey: 'sellerId', as: 'seller' });
+Order.belongsTo(Listing, { foreignKey: 'listingId', as: 'listing' });
+Order.belongsTo(Coupon, { foreignKey: 'couponId', as: 'coupon' });
+Order.belongsTo(DeliveryAgent, { foreignKey: 'deliveryAgentId', as: 'deliveryAgent' });
+
+// Delivery Agent
+DeliveryAgent.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+User.hasOne(DeliveryAgent, { foreignKey: 'userId', as: 'deliveryProfile' });
+
+// Reports
+Report.belongsTo(User, { foreignKey: 'reporterId', as: 'reporter' });
+Report.belongsTo(Listing, { foreignKey: 'listingId', as: 'listing' });
+
+// Donations
+Donation.belongsTo(User, { foreignKey: 'donorId', as: 'donor' });
+Donation.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' });
+
+// Notifications
+Notification.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
+module.exports = {
+  User, OTP, AdminRole, AdminStaff, School, Category,
+  Listing, Favorite, Order, Coupon, Report, Banner,
+  Announcement, Donation, DeliveryAgent, Notification, Profile,
+};
