@@ -15,6 +15,8 @@ const Donation = require('./Donation');
 const DeliveryAgent = require('./DeliveryAgent');
 const Notification = require('./Notification');
 const Profile = require('./Profile');
+const CartItem = require('./CartItem');
+const OrderItem = require('./OrderItem');
 
 // --- Associations ---
 
@@ -43,12 +45,19 @@ Favorite.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 Favorite.belongsTo(Listing, { foreignKey: 'listingId', as: 'listing' });
 User.hasMany(Favorite, { foreignKey: 'userId', as: 'favorites' });
 
+// Cart
+CartItem.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+CartItem.belongsTo(Listing, { foreignKey: 'listingId', as: 'listing' });
+User.hasMany(CartItem, { foreignKey: 'userId', as: 'cartItems' });
+
 // Orders
 Order.belongsTo(User, { foreignKey: 'buyerId', as: 'buyer' });
-Order.belongsTo(User, { foreignKey: 'sellerId', as: 'seller' });
-Order.belongsTo(Listing, { foreignKey: 'listingId', as: 'listing' });
 Order.belongsTo(Coupon, { foreignKey: 'couponId', as: 'coupon' });
-Order.belongsTo(DeliveryAgent, { foreignKey: 'deliveryAgentId', as: 'deliveryAgent' });
+Order.hasMany(OrderItem, { foreignKey: 'orderId', as: 'items' });
+OrderItem.belongsTo(Order, { foreignKey: 'orderId', as: 'order' });
+OrderItem.belongsTo(Listing, { foreignKey: 'listingId', as: 'listing' });
+OrderItem.belongsTo(User, { foreignKey: 'sellerId', as: 'seller' });
+OrderItem.belongsTo(DeliveryAgent, { foreignKey: 'deliveryAgentId', as: 'deliveryAgent' });
 
 // Delivery Agent
 DeliveryAgent.belongsTo(User, { foreignKey: 'userId', as: 'user' });
@@ -69,4 +78,5 @@ module.exports = {
   User, OTP, AdminRole, AdminStaff, School, Category,
   Listing, Favorite, Order, Coupon, Report, Banner,
   Announcement, Donation, DeliveryAgent, Notification, Profile,
+  CartItem, OrderItem,
 };

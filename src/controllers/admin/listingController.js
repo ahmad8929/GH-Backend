@@ -28,6 +28,20 @@ const getListings = async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 
+const createListing = async (req, res) => {
+  const { title, description, price, originalPrice, condition, listingType, categoryId, schoolId, grade, subject, city, pincode } = req.body;
+  if (!title) return res.status(400).json({ success: false, message: 'title is required' });
+  try {
+    const listing = await Listing.create({
+      sellerId: req.user.id,
+      title, description, price, originalPrice, condition, listingType,
+      categoryId, schoolId, grade, subject, city, pincode,
+      status: 'approved',
+    });
+    res.status(201).json({ success: true, message: 'Listing created', data: listing });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
+};
+
 const approveListing = async (req, res) => {
   try {
     const listing = await Listing.findByPk(req.params.id);
@@ -65,4 +79,4 @@ const deleteListing = async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 
-module.exports = { getListings, approveListing, rejectListing, featureListing, deleteListing };
+module.exports = { getListings, createListing, approveListing, rejectListing, featureListing, deleteListing };

@@ -1,5 +1,7 @@
 const User = require('../models/User');
 const Profile = require('../models/Profile');
+const cloudinary = require('../config/cloudinary');
+const { uploadBufferToCloudinary, publicIdFromUrl } = require('../middlewares/upload');
 
 // GET /api/profile/me  — get own profile
 const getMyProfile = async (req, res) => {
@@ -87,4 +89,28 @@ const deleteMyProfile = async (req, res) => {
   }
 };
 
-module.exports = { getMyProfile, getProfileById, updateMyProfile, updateNameEmail, deleteMyProfile };
+// POST /api/profile/me/avatar  — upload/replace avatar image
+const uploadAvatar = async (req, res) => {
+  if (!req.file) return res.status(400).json({ success: false, message: 'No image provided' });
+  try {
+    const user = await User.findByPk(req.user.id);
+    const oldAvatar = user.avatar;
+
+    const result = await uploadBufferToCloudinary(req.file.buffer, `gyanhub/avatars/${req.user.id}`);
+    const avatarUrl = result.secure_url;
+
+    await user.update({ avatar: avatarUrl });
+    await Profile.upsert({ userId: req.user.id, avatar: avatarUrl });
+
+    if (oldAvatar) {
+      const publicId = publicIdFromUrl(oldAvatar);
+      if (publicId) { try { await cloudinary.uploader.destroy(publicId); } catch { /* best-effort */ } }
+    }
+
+    res.json({ success: true, message: 'Avatar updated', data: { avatar: avatarUrl } });
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+module.exports = { getMyProfile, getProfileById, updateMyProfile, updateNameEmail, deleteMyProfile, uploadAvatar };

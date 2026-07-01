@@ -43,6 +43,8 @@ router.get('/users', requirePermission('users.view'), userCtrl.getUsers);
 router.get('/users/:id', requirePermission('users.view'), userCtrl.getUserById);
 router.post('/users/:id/ban', requirePermission('users.ban'), userCtrl.banUser);
 router.post('/users/:id/unban', requirePermission('users.ban'), userCtrl.unbanUser);
+router.post('/users/:id/assign-role', requirePermission('roles.manage'), userCtrl.assignRole);
+router.post('/users/:id/revoke-role', requirePermission('roles.manage'), userCtrl.revokeRole);
 
 // Schools
 router.get('/schools', requirePermission('schools.view'), schoolCtrl.getSchools);
@@ -58,6 +60,7 @@ router.delete('/categories/:id', requirePermission('categories.manage'), categor
 
 // Listings
 router.get('/listings', requirePermission('listings.view'), listingCtrl.getListings);
+router.post('/listings', requirePermission('listings.create'), listingCtrl.createListing);
 router.post('/listings/:id/approve', requirePermission('listings.approve'), listingCtrl.approveListing);
 router.post('/listings/:id/reject', requirePermission('listings.approve'), listingCtrl.rejectListing);
 router.post('/listings/:id/feature', requirePermission('listings.feature'), listingCtrl.featureListing);
@@ -65,8 +68,8 @@ router.delete('/listings/:id', requirePermission('listings.delete'), listingCtrl
 
 // Orders
 router.get('/orders', requirePermission('orders.view'), orderCtrl.getOrders);
-router.put('/orders/:id/status', requirePermission('orders.manage'), orderCtrl.updateOrderStatus);
-router.post('/orders/:id/assign-delivery', requirePermission('orders.manage'), orderCtrl.assignDeliveryAgent);
+router.put('/order-items/:id/status', requirePermission('orders.manage'), orderCtrl.updateOrderItemStatus);
+router.post('/order-items/:id/assign-delivery', requirePermission('orders.manage'), orderCtrl.assignDeliveryAgent);
 
 // Coupons
 router.get('/coupons', requirePermission('coupons.view'), couponCtrl.getCoupons);

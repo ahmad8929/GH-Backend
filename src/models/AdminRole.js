@@ -7,7 +7,7 @@ const ALL_PERMISSIONS = [
   'users.view', 'users.edit', 'users.ban',
   'schools.view', 'schools.manage',
   'categories.view', 'categories.manage',
-  'listings.view', 'listings.approve', 'listings.delete', 'listings.feature',
+  'listings.view', 'listings.create', 'listings.approve', 'listings.delete', 'listings.feature',
   'orders.view', 'orders.manage',
   'coupons.view', 'coupons.manage',
   'reports.view', 'reports.manage',
