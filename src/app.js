@@ -13,6 +13,12 @@ const cartRoutes = require('./routes/cartRoutes');
 const couponRoutes = require('./routes/couponRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const favoriteRoutes = require('./routes/favoriteRoutes');
+const sellbackRoutes = require('./routes/sellbackRoutes');
+const adsRoutes = require('./routes/adsRoutes');
+const blogRoutes = require('./routes/blogRoutes');
+const notebookRoutes = require('./routes/notebookRoutes');
+const announcementRoutes = require('./routes/announcementRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const adminRoutes = require('./routes/admin/index');
 
 const app = express();
@@ -32,6 +38,12 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/favorites', favoriteRoutes);
+app.use('/api/sellback', sellbackRoutes);
+app.use('/api/ads', adsRoutes);
+app.use('/api/blogs', blogRoutes);
+app.use('/api/custom-notebooks', notebookRoutes);
+app.use('/api/announcements', announcementRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use((req, res) => {

@@ -20,6 +20,10 @@ const analyticsCtrl = require('../../controllers/admin/analyticsController');
 const donationCtrl = require('../../controllers/admin/donationController');
 const deliveryCtrl = require('../../controllers/admin/deliveryController');
 const notifCtrl = require('../../controllers/admin/notificationController');
+const sellbackCtrl = require('../../controllers/admin/sellbackController');
+const blogCtrl = require('../../controllers/admin/blogController');
+const notebookCtrl = require('../../controllers/admin/notebookController');
+const { upload } = require('../../middlewares/upload');
 
 // --- Auth (public) ---
 router.post('/auth/login', authLimiter, adminAuth.adminLogin);
@@ -82,11 +86,24 @@ router.delete('/coupons/:id', requirePermission('coupons.manage'), couponCtrl.de
 router.get('/reports', requirePermission('reports.view'), reportCtrl.getReports);
 router.post('/reports/:id/resolve', requirePermission('reports.manage'), reportCtrl.resolveReport);
 
-// Banners
+// Ads (banners repurposed as ad creatives; served publicly via /api/ads)
 router.get('/banners', requirePermission('banners.view'), bannerCtrl.getBanners);
-router.post('/banners', requirePermission('banners.manage'), bannerCtrl.createBanner);
-router.put('/banners/:id', requirePermission('banners.manage'), bannerCtrl.updateBanner);
+router.post('/banners', requirePermission('banners.manage'), upload.single('image'), bannerCtrl.createBanner);
+router.put('/banners/:id', requirePermission('banners.manage'), upload.single('image'), bannerCtrl.updateBanner);
 router.delete('/banners/:id', requirePermission('banners.manage'), bannerCtrl.deleteBanner);
+
+// Blogs
+router.get('/blogs', requirePermission('blogs.view'), blogCtrl.getBlogs);
+router.post('/blogs', requirePermission('blogs.manage'), upload.single('cover'), blogCtrl.createBlog);
+router.put('/blogs/:id', requirePermission('blogs.manage'), upload.single('cover'), blogCtrl.updateBlog);
+router.post('/blogs/:id/publish', requirePermission('blogs.manage'), blogCtrl.publishBlog);
+router.delete('/blogs/:id', requirePermission('blogs.manage'), blogCtrl.deleteBlog);
+
+// Custom notebook templates
+router.get('/custom-notebooks/templates', requirePermission('notebooks.view'), notebookCtrl.getTemplates);
+router.post('/custom-notebooks/templates', requirePermission('notebooks.manage'), upload.single('cover'), notebookCtrl.createTemplate);
+router.put('/custom-notebooks/templates/:id', requirePermission('notebooks.manage'), upload.single('cover'), notebookCtrl.updateTemplate);
+router.delete('/custom-notebooks/templates/:id', requirePermission('notebooks.manage'), notebookCtrl.deleteTemplate);
 
 // Announcements
 router.get('/announcements', requirePermission('announcements.view'), announcementCtrl.getAnnouncements);
@@ -94,9 +111,15 @@ router.post('/announcements', requirePermission('announcements.manage'), announc
 router.put('/announcements/:id', requirePermission('announcements.manage'), announcementCtrl.updateAnnouncement);
 router.delete('/announcements/:id', requirePermission('announcements.manage'), announcementCtrl.deleteAnnouncement);
 
-// Donations
+// Donations (legacy give-away model — superseded by Sell/Donate Intake below)
 router.get('/donations', requirePermission('donations.view'), donationCtrl.getDonations);
 router.put('/donations/:id', requirePermission('donations.manage'), donationCtrl.updateDonation);
+
+// Sell/Donate Intake (pickup -> inspect -> list as first-party inventory)
+router.get('/sellback', requirePermission('sellback.view'), sellbackCtrl.getRequests);
+router.get('/sellback/:id', requirePermission('sellback.view'), sellbackCtrl.getRequestById);
+router.patch('/sellback/:id', requirePermission('sellback.manage'), sellbackCtrl.updateRequest);
+router.post('/sellback/:id/list', requirePermission('sellback.manage'), sellbackCtrl.listRequest);
 
 // Delivery
 router.get('/delivery/agents', requirePermission('delivery.view'), deliveryCtrl.getAgents);

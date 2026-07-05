@@ -12,3 +12,6 @@ dist/
 build/
 .DS_Store
 Thumbs.db
+
+# Graphify knowledge graph (generated)
+graphify-out/

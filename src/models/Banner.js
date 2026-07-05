@@ -15,6 +15,8 @@ const Banner = sequelize.define('Banner', {
   startsAt: { type: DataTypes.DATE, allowNull: true },
   endsAt: { type: DataTypes.DATE, allowNull: true },
   isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
+  impressions: { type: DataTypes.INTEGER, defaultValue: 0 },
+  clicks: { type: DataTypes.INTEGER, defaultValue: 0 },
   createdBy: { type: DataTypes.UUID, allowNull: true },
 }, {
   tableName: 'banners',

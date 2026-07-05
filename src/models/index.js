@@ -17,6 +17,10 @@ const Notification = require('./Notification');
 const Profile = require('./Profile');
 const CartItem = require('./CartItem');
 const OrderItem = require('./OrderItem');
+const SellbackRequest = require('./SellbackRequest');
+const BlogPost = require('./BlogPost');
+const CustomNotebookTemplate = require('./CustomNotebookTemplate');
+const DeviceToken = require('./DeviceToken');
 
 // --- Associations ---
 
@@ -74,9 +78,20 @@ Donation.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' });
 // Notifications
 Notification.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
+// Device tokens (push notifications)
+DeviceToken.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+User.hasMany(DeviceToken, { foreignKey: 'userId', as: 'deviceTokens' });
+
+// Sell/Donate intake
+SellbackRequest.belongsTo(User, { foreignKey: 'userId', as: 'requester' });
+SellbackRequest.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' });
+SellbackRequest.belongsTo(Listing, { foreignKey: 'resultListingId', as: 'resultListing' });
+User.hasMany(SellbackRequest, { foreignKey: 'userId', as: 'sellbackRequests' });
+
 module.exports = {
   User, OTP, AdminRole, AdminStaff, School, Category,
   Listing, Favorite, Order, Coupon, Report, Banner,
   Announcement, Donation, DeliveryAgent, Notification, Profile,
-  CartItem, OrderItem,
+  CartItem, OrderItem, SellbackRequest,
+  BlogPost, CustomNotebookTemplate, DeviceToken,
 };

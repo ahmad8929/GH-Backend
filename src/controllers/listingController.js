@@ -6,8 +6,9 @@ const cloudinary = require('../config/cloudinary');
 
 const MAX_IMAGES = 6;
 
+// NOTE: seller is intentionally NOT included — all inventory is first-party ("Gyan Hub"),
+// so no user-seller is ever exposed on public listings.
 const publicListingIncludes = [
-  { model: User, as: 'seller', attributes: ['id', 'name', 'avatar'] },
   { model: Category, as: 'category', attributes: ['id', 'name', 'slug'] },
   { model: School, as: 'school', attributes: ['id', 'name'] },
 ];

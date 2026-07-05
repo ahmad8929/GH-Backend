@@ -1,5 +1,6 @@
-const { User, Notification } = require('../../models/index');
+const { User, Notification, DeviceToken } = require('../../models/index');
 const { Op } = require('sequelize');
+const { sendPush } = require('../../utils/fcm');
 
 // POST /api/admin/notifications/send
 const sendNotification = async (req, res) => {
@@ -19,7 +20,30 @@ const sendNotification = async (req, res) => {
     }
 
     await Notification.bulkCreate(notifications);
-    res.json({ success: true, message: `Notification sent to ${notifications.length} recipient(s)` });
+
+    // Best-effort FCM push to matching device tokens. No creds / no tokens
+    // → the notification is stored and push silently no-ops.
+    let pushed = 0;
+    try {
+      const deviceWhere = {};
+      if (userIds && userIds.length > 0) {
+        deviceWhere.userId = { [Op.in]: userIds };
+      } else if (targetRole && targetRole !== 'all') {
+        const users = await User.findAll({ where: { userType: targetRole }, attributes: ['id'] });
+        deviceWhere.userId = { [Op.in]: users.map((u) => u.id) };
+      }
+      const devices = await DeviceToken.findAll({ where: deviceWhere, attributes: ['token'] });
+      const result = await sendPush(devices.map((d) => d.token), { title, body, data });
+      pushed = result.pushed;
+    } catch (pushErr) {
+      console.warn('Push delivery skipped:', pushErr.message);
+    }
+
+    res.json({
+      success: true,
+      message: `Notification sent to ${notifications.length} recipient(s)${pushed ? `, pushed to ${pushed} device(s)` : ''}`,
+      data: { stored: notifications.length, pushed },
+    });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 
