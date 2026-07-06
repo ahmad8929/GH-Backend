@@ -19,6 +19,9 @@ const blogRoutes = require('./routes/blogRoutes');
 const notebookRoutes = require('./routes/notebookRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const adPlanRoutes = require('./routes/adPlanRoutes');
+const adSubscriptionRoutes = require('./routes/adSubscriptionRoutes');
+const themeRoutes = require('./routes/themeRoutes');
 const adminRoutes = require('./routes/admin/index');
 
 const app = express();
@@ -44,6 +47,9 @@ app.use('/api/blogs', blogRoutes);
 app.use('/api/custom-notebooks', notebookRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/ad-plans', adPlanRoutes);
+app.use('/api/ad-subscriptions', adSubscriptionRoutes);
+app.use('/api/themes', themeRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use((req, res) => {

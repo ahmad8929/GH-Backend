@@ -1,12 +1,18 @@
 const express = require('express');
 const { Op } = require('sequelize');
 const { Banner } = require('../models/index');
+const { protect } = require('../middlewares/auth');
+const { upload } = require('../middlewares/upload');
+const { createAd, getMyAds } = require('../controllers/adController');
 
 const router = express.Router();
 
-const SERVABLE_PLACEMENTS = ['home_top', 'home_mid', 'sidebar'];
+const SERVABLE_PLACEMENTS = [
+  'home_top', 'home_mid', 'category', 'sidebar',
+  'listing_detail', 'cart', 'order_success', 'account',
+];
 
-// GET /api/ads/serve?placement=home_top|home_mid|sidebar
+// GET /api/ads/serve?placement=home_top|home_mid|category|sidebar|listing_detail|cart|order_success|account
 // Response shape is fixed by the web client (AdsApi.serve / AdCreative):
 // { success: true, ads: [{ id, image, targetUrl }] }
 router.get('/serve', async (req, res) => {
@@ -20,6 +26,7 @@ router.get('/serve', async (req, res) => {
       where: {
         position: placement,
         isActive: true,
+        status: 'approved',
         [Op.and]: [
           { [Op.or]: [{ startsAt: null }, { startsAt: { [Op.lte]: now } }] },
           { [Op.or]: [{ endsAt: null }, { endsAt: { [Op.gte]: now } }] },
@@ -49,5 +56,11 @@ router.post('/:id/click', async (req, res) => {
     res.json({ success: true });
   } catch { res.json({ success: true }); }
 });
+
+// POST /api/ads — advertiser submits/resubmits their creative
+router.post('/', protect, upload.single('image'), createAd);
+
+// GET /api/ads/mine — advertiser's own submissions
+router.get('/mine', protect, getMyAds);
 
 module.exports = router;

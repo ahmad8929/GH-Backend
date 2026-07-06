@@ -61,6 +61,14 @@ const Profile = sequelize.define(
       type: DataTypes.ARRAY(DataTypes.STRING),
       defaultValue: [],
     },
+    isAdvertiser: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+    selectedThemeId: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
   },
   {
     tableName: 'profiles',

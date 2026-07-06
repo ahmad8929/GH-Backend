@@ -7,7 +7,11 @@ const Banner = sequelize.define('Banner', {
   image: { type: DataTypes.STRING, allowNull: false },
   link: { type: DataTypes.STRING, allowNull: true },
   position: {
-    type: DataTypes.ENUM('home_top', 'home_mid', 'category', 'sidebar'),
+    type: DataTypes.ENUM(
+      'home_top', 'home_mid', 'category', 'sidebar',
+      // App-only placements (mobile has no sidebar concept):
+      'listing_detail', 'cart', 'order_success', 'account',
+    ),
     defaultValue: 'home_top',
   },
   targetRole: { type: DataTypes.STRING, defaultValue: 'all' },
@@ -18,6 +22,18 @@ const Banner = sequelize.define('Banner', {
   impressions: { type: DataTypes.INTEGER, defaultValue: 0 },
   clicks: { type: DataTypes.INTEGER, defaultValue: 0 },
   createdBy: { type: DataTypes.UUID, allowNull: true },
+  // Advertiser-submitted ads (vs admin-created platform banners, which leave these null)
+  userId: { type: DataTypes.UUID, allowNull: true },
+  subscriptionId: { type: DataTypes.UUID, allowNull: true },
+  status: {
+    type: DataTypes.ENUM('pending', 'approved', 'rejected'),
+    defaultValue: 'approved',
+  },
+  rejectionReason: { type: DataTypes.STRING, allowNull: true },
+  businessName: { type: DataTypes.STRING, allowNull: true },
+  description: { type: DataTypes.TEXT, allowNull: true },
+  contactPhone: { type: DataTypes.STRING, allowNull: true },
+  contactEmail: { type: DataTypes.STRING, allowNull: true },
 }, {
   tableName: 'banners',
   timestamps: true,

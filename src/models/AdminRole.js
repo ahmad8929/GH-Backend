@@ -15,6 +15,8 @@ const ALL_PERMISSIONS = [
   'announcements.view', 'announcements.manage',
   'donations.view', 'donations.manage',
   'sellback.view', 'sellback.manage',
+  'adplans.view', 'adplans.manage',
+  'themes.view', 'themes.manage',
   'blogs.view', 'blogs.manage',
   'notebooks.view', 'notebooks.manage',
   'delivery.view', 'delivery.manage',

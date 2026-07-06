@@ -1,14 +1,15 @@
 const User = require('../models/User');
 const Profile = require('../models/Profile');
+const Theme = require('../models/Theme');
 const cloudinary = require('../config/cloudinary');
 const { uploadBufferToCloudinary, publicIdFromUrl } = require('../middlewares/upload');
 
-// GET /api/profile/me  — get own profile
+// GET /api/profile/me  — get own profile (includes selected theme, if any — no separate endpoint for it)
 const getMyProfile = async (req, res) => {
   try {
     const user = await User.findByPk(req.user.id, {
       attributes: { exclude: ['password'] },
-      include: [{ model: Profile, as: 'profile' }],
+      include: [{ model: Profile, as: 'profile', include: [{ model: Theme, as: 'theme' }] }],
     });
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
@@ -23,7 +24,7 @@ const getProfileById = async (req, res) => {
   try {
     const user = await User.findByPk(req.params.userId, {
       attributes: ['id', 'name', 'email', 'role', 'createdAt'],
-      include: [{ model: Profile, as: 'profile' }],
+      include: [{ model: Profile, as: 'profile', include: [{ model: Theme, as: 'theme' }] }],
     });
     if (!user) return res.status(404).json({ success: false, message: 'Profile not found' });
 
@@ -37,7 +38,7 @@ const getProfileById = async (req, res) => {
 const updateMyProfile = async (req, res) => {
   const allowed = [
     'bio', 'avatar', 'phone', 'dateOfBirth', 'gender',
-    'address', 'city', 'country', 'website', 'socialLinks', 'expertise',
+    'address', 'city', 'country', 'website', 'socialLinks', 'expertise', 'isAdvertiser',
   ];
 
   const updates = {};
@@ -113,4 +114,26 @@ const uploadAvatar = async (req, res) => {
   }
 };
 
-module.exports = { getMyProfile, getProfileById, updateMyProfile, updateNameEmail, deleteMyProfile, uploadAvatar };
+// PATCH /api/profile/me/theme  — select (or clear, with themeId: null) the user's theme.
+// Kept separate from updateMyProfile's generic whitelist so the active-only rule can't be bypassed.
+const updateMyTheme = async (req, res) => {
+  const { themeId } = req.body;
+  try {
+    if (themeId) {
+      const theme = await Theme.findOne({ where: { id: themeId, isActive: true } });
+      if (!theme) return res.status(400).json({ success: false, message: 'Theme not found or inactive' });
+    }
+
+    const [profile] = await Profile.upsert(
+      { userId: req.user.id, selectedThemeId: themeId || null },
+      { returning: true }
+    );
+    const withTheme = await Profile.findByPk(profile.id, { include: [{ model: Theme, as: 'theme' }] });
+
+    res.json({ success: true, message: themeId ? 'Theme applied' : 'Theme reset to default', data: withTheme });
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+module.exports = { getMyProfile, getProfileById, updateMyProfile, updateNameEmail, deleteMyProfile, uploadAvatar, updateMyTheme };

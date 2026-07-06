@@ -21,6 +21,9 @@ const SellbackRequest = require('./SellbackRequest');
 const BlogPost = require('./BlogPost');
 const CustomNotebookTemplate = require('./CustomNotebookTemplate');
 const DeviceToken = require('./DeviceToken');
+const AdPlan = require('./AdPlan');
+const AdSubscription = require('./AdSubscription');
+const Theme = require('./Theme');
 
 // --- Associations ---
 
@@ -88,10 +91,26 @@ SellbackRequest.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' }
 SellbackRequest.belongsTo(Listing, { foreignKey: 'resultListingId', as: 'resultListing' });
 User.hasMany(SellbackRequest, { foreignKey: 'userId', as: 'sellbackRequests' });
 
+// Ad plans
+AdSubscription.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+AdSubscription.belongsTo(AdPlan, { foreignKey: 'planId', as: 'plan' });
+AdPlan.hasMany(AdSubscription, { foreignKey: 'planId', as: 'subscriptions' });
+User.hasMany(AdSubscription, { foreignKey: 'userId', as: 'adSubscriptions' });
+
+// Ads (Banner doubles as the ad creative — see Banner.js comment)
+Banner.belongsTo(User, { foreignKey: 'userId', as: 'advertiser' });
+Banner.belongsTo(AdSubscription, { foreignKey: 'subscriptionId', as: 'subscription' });
+AdSubscription.hasOne(Banner, { foreignKey: 'subscriptionId', as: 'ad' });
+
+// Themes (per-user preference, stored on Profile)
+Profile.belongsTo(Theme, { foreignKey: 'selectedThemeId', as: 'theme' });
+Theme.hasMany(Profile, { foreignKey: 'selectedThemeId', as: 'profiles' });
+
 module.exports = {
   User, OTP, AdminRole, AdminStaff, School, Category,
   Listing, Favorite, Order, Coupon, Report, Banner,
   Announcement, Donation, DeliveryAgent, Notification, Profile,
   CartItem, OrderItem, SellbackRequest,
   BlogPost, CustomNotebookTemplate, DeviceToken,
+  AdPlan, AdSubscription, Theme,
 };

@@ -17,12 +17,15 @@ const reportCtrl = require('../../controllers/admin/reportController');
 const bannerCtrl = require('../../controllers/admin/bannerController');
 const announcementCtrl = require('../../controllers/admin/announcementController');
 const analyticsCtrl = require('../../controllers/admin/analyticsController');
+const adAnalyticsCtrl = require('../../controllers/admin/adAnalyticsController');
 const donationCtrl = require('../../controllers/admin/donationController');
 const deliveryCtrl = require('../../controllers/admin/deliveryController');
 const notifCtrl = require('../../controllers/admin/notificationController');
 const sellbackCtrl = require('../../controllers/admin/sellbackController');
 const blogCtrl = require('../../controllers/admin/blogController');
 const notebookCtrl = require('../../controllers/admin/notebookController');
+const adPlanCtrl = require('../../controllers/admin/adPlanController');
+const themeCtrl = require('../../controllers/admin/themeController');
 const { upload } = require('../../middlewares/upload');
 
 // --- Auth (public) ---
@@ -34,6 +37,7 @@ router.use(adminOnly);
 
 // Analytics
 router.get('/analytics/dashboard', requirePermission('analytics.view'), analyticsCtrl.getDashboardStats);
+router.get('/analytics/ads', requirePermission('analytics.view'), adAnalyticsCtrl.getAdAnalytics);
 
 // Roles (super admin only via permission)
 router.get('/roles', requirePermission('roles.manage'), roleCtrl.getRoles);
@@ -64,7 +68,9 @@ router.delete('/categories/:id', requirePermission('categories.manage'), categor
 
 // Listings
 router.get('/listings', requirePermission('listings.view'), listingCtrl.getListings);
-router.post('/listings', requirePermission('listings.create'), listingCtrl.createListing);
+router.post('/listings', requirePermission('listings.create'), upload.array('images', 6), listingCtrl.createListing);
+router.put('/listings/:id', requirePermission('listings.create'), upload.array('images', 6), listingCtrl.updateListing);
+router.delete('/listings/:id/images', requirePermission('listings.create'), listingCtrl.deleteListingImage);
 router.post('/listings/:id/approve', requirePermission('listings.approve'), listingCtrl.approveListing);
 router.post('/listings/:id/reject', requirePermission('listings.approve'), listingCtrl.rejectListing);
 router.post('/listings/:id/feature', requirePermission('listings.feature'), listingCtrl.featureListing);
@@ -91,6 +97,8 @@ router.get('/banners', requirePermission('banners.view'), bannerCtrl.getBanners)
 router.post('/banners', requirePermission('banners.manage'), upload.single('image'), bannerCtrl.createBanner);
 router.put('/banners/:id', requirePermission('banners.manage'), upload.single('image'), bannerCtrl.updateBanner);
 router.delete('/banners/:id', requirePermission('banners.manage'), bannerCtrl.deleteBanner);
+router.post('/banners/:id/approve', requirePermission('banners.manage'), bannerCtrl.approveBanner);
+router.post('/banners/:id/reject', requirePermission('banners.manage'), bannerCtrl.rejectBanner);
 
 // Blogs
 router.get('/blogs', requirePermission('blogs.view'), blogCtrl.getBlogs);
@@ -129,5 +137,21 @@ router.post('/delivery/agents/:id/toggle', requirePermission('delivery.manage'),
 // Notifications
 router.get('/notifications', requirePermission('notifications.send'), notifCtrl.getNotifications);
 router.post('/notifications/send', requirePermission('notifications.send'), notifCtrl.sendNotification);
+
+// Ad Plans
+router.get('/ad-plans', requirePermission('adplans.view'), adPlanCtrl.getPlans);
+router.post('/ad-plans', requirePermission('adplans.manage'), adPlanCtrl.createPlan);
+router.put('/ad-plans/:id', requirePermission('adplans.manage'), adPlanCtrl.updatePlan);
+router.post('/ad-plans/:id/toggle', requirePermission('adplans.manage'), adPlanCtrl.togglePlan);
+router.delete('/ad-plans/:id', requirePermission('adplans.manage'), adPlanCtrl.deletePlan);
+router.get('/ad-plans/:id/subscriptions', requirePermission('adplans.view'), adPlanCtrl.getPlanSubscriptions);
+router.get('/ad-subscriptions', requirePermission('adplans.view'), adPlanCtrl.getAllSubscriptions);
+
+// Themes
+router.get('/themes', requirePermission('themes.view'), themeCtrl.getThemes);
+router.post('/themes', requirePermission('themes.manage'), themeCtrl.createTheme);
+router.put('/themes/:id', requirePermission('themes.manage'), themeCtrl.updateTheme);
+router.post('/themes/:id/toggle', requirePermission('themes.manage'), themeCtrl.toggleTheme);
+router.delete('/themes/:id', requirePermission('themes.manage'), themeCtrl.deleteTheme);
 
 module.exports = router;
