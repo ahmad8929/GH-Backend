@@ -7,9 +7,11 @@ const Banner = sequelize.define('Banner', {
   image: { type: DataTypes.STRING, allowNull: false },
   link: { type: DataTypes.STRING, allowNull: true },
   position: {
+    // Shared across the Website and the mobile app — one ad assigned to
+    // e.g. 'cart' is served on both. 'sidebar' is Website-only (the app has
+    // no sidebar concept).
     type: DataTypes.ENUM(
       'home_top', 'home_mid', 'category', 'sidebar',
-      // App-only placements (mobile has no sidebar concept):
       'listing_detail', 'cart', 'order_success', 'account',
     ),
     defaultValue: 'home_top',
