@@ -26,6 +26,11 @@ const adminRoutes = require('./routes/admin/index');
 
 const app = express();
 
+// Required behind a single reverse proxy (Render, etc.) — without this,
+// express-rate-limit can't correctly read the client IP from
+// X-Forwarded-For and either rate-limits everyone as one IP or throws.
+app.set('trust proxy', 1);
+
 app.use(cors({ origin: process.env.ALLOWED_ORIGINS?.split(',') || '*', credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
