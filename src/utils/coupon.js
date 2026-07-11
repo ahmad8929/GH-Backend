@@ -9,8 +9,11 @@ const fail = (message) => {
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
-// cartItems: array of { listingId, price, listingType }
+// cartItems: array of { listingId, price, listingType } where `price` is the
+// LINE total for that listing (unit price × quantity — quantity-aware callers
+// pass the multiplied amount; single-unit callers just pass the price).
 // Returns { coupon, subtotal, matchingSubtotal, discountAmount, itemBreakdown: Map<listingId, { price, discountAmount, finalAmount }> }
+// where breakdown amounts are line-level (finalAmount = line total − line discount).
 const validateAndApplyCoupon = async ({ code, cartItems, buyerId, transaction, lockCoupon }) => {
   if (!cartItems.length) fail('Cart is empty');
 

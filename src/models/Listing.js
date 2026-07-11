@@ -29,6 +29,16 @@ const Listing = sequelize.define('Listing', {
   pincode: { type: DataTypes.STRING, allowNull: true },
   isFeatured: { type: DataTypes.BOOLEAN, defaultValue: false },
   featuredUntil: { type: DataTypes.DATE, allowNull: true },
+
+  // Corporate/bulk catalog. Bulk listings are restockable first-party
+  // products: they are never marked `sold` at checkout, sell in multiples of
+  // nothing but at least `moq` units, and may price by quantity tier.
+  isBulk: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  moq: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 }, // min order qty
+  stock: { type: DataTypes.INTEGER, allowNull: true }, // null = untracked
+  // [{ minQty: 100, unitPrice: "4.50" }, ...] — sorted ascending by minQty;
+  // the highest tier whose minQty <= quantity wins. Falls back to `price`.
+  priceTiers: { type: DataTypes.JSONB, allowNull: true },
   viewCount: { type: DataTypes.INTEGER, defaultValue: 0 },
   rejectionReason: { type: DataTypes.STRING, allowNull: true },
   adminNote: { type: DataTypes.TEXT, allowNull: true },

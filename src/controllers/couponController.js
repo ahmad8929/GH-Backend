@@ -1,5 +1,6 @@
 const { CartItem, Listing } = require('../models/index');
 const { validateAndApplyCoupon } = require('../utils/coupon');
+const { lineTotalFor } = require('../utils/pricing');
 
 // POST /api/coupons/validate
 const validateCoupon = async (req, res) => {
@@ -8,9 +9,15 @@ const validateCoupon = async (req, res) => {
   try {
     const cartItems = await CartItem.findAll({
       where: { userId: req.user.id },
-      include: [{ model: Listing, as: 'listing', attributes: ['id', 'price', 'listingType'] }],
+      include: [{ model: Listing, as: 'listing', attributes: ['id', 'price', 'listingType', 'isBulk', 'moq', 'priceTiers'] }],
     });
-    const items = cartItems.map((ci) => ({ listingId: ci.listingId, price: ci.listing.price, listingType: ci.listing.listingType }));
+    // `price` is the line total (tier unit price × quantity) so discounts
+    // spread over what each line actually costs — mirrors checkout.
+    const items = cartItems.map((ci) => ({
+      listingId: ci.listingId,
+      price: lineTotalFor(ci.listing, ci.quantity || 1),
+      listingType: ci.listing.listingType,
+    }));
 
     const { subtotal, discountAmount, itemBreakdown } = await validateAndApplyCoupon({
       code, cartItems: items, buyerId: req.user.id,
