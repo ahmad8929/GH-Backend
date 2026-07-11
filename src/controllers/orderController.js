@@ -3,6 +3,7 @@ const { sequelize } = require('../config/database');
 const { CartItem, Listing, Order, OrderItem, User } = require('../models/index');
 const { validateAndApplyCoupon } = require('../utils/coupon');
 const { paginate, paginateResponse } = require('../utils/pagination');
+const { unitPriceFor } = require('../utils/pricing');
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const generateOrderNumber = () => `GH-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
@@ -28,9 +29,14 @@ const checkout = async (req, res) => {
     const listings = await Listing.findAll({ where: { id: listingIds }, transaction: t, lock: t.LOCK.UPDATE });
     const listingMap = new Map(listings.map((l) => [l.id, l]));
 
+    const quantityByListing = new Map(cartItems.map((ci) => [ci.listingId, ci.quantity || 1]));
+
     const invalidListingIds = listingIds.filter((id) => {
       const listing = listingMap.get(id);
-      return !listing || listing.status !== 'approved' || listing.sellerId === buyerId;
+      if (!listing || listing.status !== 'approved' || listing.sellerId === buyerId) return true;
+      // Bulk items with tracked stock must still cover the requested quantity.
+      if (listing.isBulk && listing.stock != null && quantityByListing.get(id) > listing.stock) return true;
+      return false;
     });
     if (invalidListingIds.length) {
       await t.rollback();
@@ -41,9 +47,20 @@ const checkout = async (req, res) => {
       });
     }
 
+    // `price` is the LINE total (unit × qty) so coupon math distributes
+    // discounts over what each line actually costs.
     const items = listingIds.map((id) => {
       const listing = listingMap.get(id);
-      return { listingId: id, price: listing.price, listingType: listing.listingType, sellerId: listing.sellerId };
+      const quantity = listing.isBulk ? Math.max(quantityByListing.get(id) || 1, listing.moq || 1) : 1;
+      const unitPrice = unitPriceFor(listing, quantity);
+      return {
+        listingId: id,
+        quantity,
+        unitPrice,
+        price: round2(unitPrice * quantity),
+        listingType: listing.listingType,
+        sellerId: listing.sellerId,
+      };
     });
     const subtotal = round2(items.reduce((sum, item) => sum + Number(item.price || 0), 0));
 
@@ -66,15 +83,31 @@ const checkout = async (req, res) => {
     }, { transaction: t });
 
     await OrderItem.bulkCreate(items.map((item) => {
-      const breakdown = itemBreakdown?.get(item.listingId) || { price: item.price, discountAmount: 0, finalAmount: item.price };
+      // breakdown.price/finalAmount are line totals; OrderItem.price stays the
+      // unit price so line math is reconstructable (finalAmount = unit×qty − disc).
+      const breakdown = itemBreakdown?.get(item.listingId) || { discountAmount: 0, finalAmount: item.price };
       return {
         orderId: order.id, listingId: item.listingId, sellerId: item.sellerId,
-        price: breakdown.price, discountAmount: breakdown.discountAmount, finalAmount: breakdown.finalAmount,
+        quantity: item.quantity, price: item.unitPrice,
+        discountAmount: breakdown.discountAmount, finalAmount: breakdown.finalAmount,
         status: 'pending',
       };
     }), { transaction: t });
 
-    await Listing.update({ status: 'sold' }, { where: { id: listingIds }, transaction: t });
+    // Pre-owned single items are gone once bought; bulk items are restockable
+    // catalog products — decrement tracked stock instead of marking sold.
+    const soldOutIds = items
+      .filter((item) => !listingMap.get(item.listingId).isBulk)
+      .map((item) => item.listingId);
+    if (soldOutIds.length) {
+      await Listing.update({ status: 'sold' }, { where: { id: soldOutIds }, transaction: t });
+    }
+    for (const item of items) {
+      const listing = listingMap.get(item.listingId);
+      if (listing.isBulk && listing.stock != null) {
+        await listing.decrement('stock', { by: item.quantity, transaction: t });
+      }
+    }
     await CartItem.destroy({ where: { userId: buyerId }, transaction: t });
 
     await t.commit();

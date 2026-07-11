@@ -6,6 +6,9 @@ const OrderItem = sequelize.define('OrderItem', {
   orderId: { type: DataTypes.UUID, allowNull: false },
   listingId: { type: DataTypes.UUID, allowNull: false },
   sellerId: { type: DataTypes.UUID, allowNull: false },
+  // `price` is the UNIT price; `finalAmount` is the line total after discount
+  // (price × quantity − discountAmount). quantity is 1 for used single items.
+  quantity: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
   price: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
   discountAmount: { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 },
   finalAmount: { type: DataTypes.DECIMAL(10, 2), allowNull: false },

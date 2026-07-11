@@ -5,6 +5,8 @@ const CartItem = sequelize.define('CartItem', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
   userId: { type: DataTypes.UUID, allowNull: false },
   listingId: { type: DataTypes.UUID, allowNull: false },
+  // One row per (user, listing); bulk items raise this instead of adding rows.
+  quantity: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
 }, {
   tableName: 'cart_items',
   timestamps: true,

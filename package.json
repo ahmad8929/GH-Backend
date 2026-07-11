@@ -9,6 +9,8 @@
     "seed:roles": "node src/scripts/seedRoles.js",
     "seed:adplans": "node src/scripts/seedAdPlans.js",
     "seed:themes": "node src/scripts/seedThemes.js",
+    "seed:listing-images": "node src/scripts/seedListingImages.js",
+    "seed:corporate": "node src/scripts/seedCorporate.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

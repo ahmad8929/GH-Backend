@@ -20,6 +20,7 @@ const OrderItem = require('./OrderItem');
 const SellbackRequest = require('./SellbackRequest');
 const BlogPost = require('./BlogPost');
 const CustomNotebookTemplate = require('./CustomNotebookTemplate');
+const CustomNotebookOrder = require('./CustomNotebookOrder');
 const DeviceToken = require('./DeviceToken');
 const AdPlan = require('./AdPlan');
 const AdSubscription = require('./AdSubscription');
@@ -91,6 +92,11 @@ SellbackRequest.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' }
 SellbackRequest.belongsTo(Listing, { foreignKey: 'resultListingId', as: 'resultListing' });
 User.hasMany(SellbackRequest, { foreignKey: 'userId', as: 'sellbackRequests' });
 
+// Custom notebook made-to-order intake
+CustomNotebookOrder.belongsTo(User, { foreignKey: 'userId', as: 'customer' });
+CustomNotebookOrder.belongsTo(CustomNotebookTemplate, { foreignKey: 'templateId', as: 'template' });
+User.hasMany(CustomNotebookOrder, { foreignKey: 'userId', as: 'notebookOrders' });
+
 // Ad plans
 AdSubscription.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 AdSubscription.belongsTo(AdPlan, { foreignKey: 'planId', as: 'plan' });
@@ -111,6 +117,6 @@ module.exports = {
   Listing, Favorite, Order, Coupon, Report, Banner,
   Announcement, Donation, DeliveryAgent, Notification, Profile,
   CartItem, OrderItem, SellbackRequest,
-  BlogPost, CustomNotebookTemplate, DeviceToken,
+  BlogPost, CustomNotebookTemplate, CustomNotebookOrder, DeviceToken,
   AdPlan, AdSubscription, Theme,
 };
